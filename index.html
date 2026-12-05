@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Dagchecks</title>
+<style>
+:root{--bg:#eef1f5;--surface:#fff;--text:#14202e;--muted:#5d6b7c;--line:#d9dfe7;--accent:#2a4fd6;--on-accent:#fff;--soft:#e3e9fb;--danger:#b3261e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--surface:#19202a;--text:#e8edf4;--muted:#93a1b3;--line:#2a3441;--accent:#86a6ff;--on-accent:#0b1226;--soft:#22305a;--danger:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141b;--surface:#19202a;--text:#e8edf4;--muted:#93a1b3;--line:#2a3441;--accent:#86a6ff;--on-accent:#0b1226;--soft:#22305a;--danger:#ff8a80;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:16px 14px 104px}
+h1{font-size:1.5rem;margin:4px 0 14px}
+h2{font-size:1rem;margin:0 0 10px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.muted{color:var(--muted);font-size:.875rem}
+.nav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.ttl{flex:1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ttl b{font-size:1.125rem}
+.lnk{background:none;border:0;color:var(--accent);padding:2px 6px;font-size:.875rem}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:1.25rem;line-height:1}
+.ib.sm{width:36px;height:36px;border-radius:9px;font-size:1rem;flex:none}
+.ib:disabled{opacity:.35}
+.danger{color:var(--danger)}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.chip{height:52px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:1.25rem;font-weight:600}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.prog{display:flex;justify-content:space-between;margin:0 2px 10px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 4px;border:0;border-top:1px solid var(--line);background:none;text-align:left}
+.row:first-of-type{border-top:0}
+.row>span:last-child,.row>span:first-child:not(.box){flex:1}
+.box{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;color:var(--on-accent)}
+.row.done .box{background:var(--accent);border-color:var(--accent)}
+.row.done>span:last-child{color:var(--muted)}
+.row.num{cursor:default}
+.step{display:flex;align-items:center;gap:6px}
+.ninp{width:64px;height:40px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.scroll{overflow-x:auto;margin:0 -4px}
+table{border-collapse:collapse;width:100%;min-width:430px;font-size:.875rem}
+th{font-weight:600;color:var(--muted);padding:4px 2px;text-align:center}
+td{padding:7px 2px;text-align:center;border-top:1px solid var(--line)}
+td.cn{text-align:left;padding-right:6px;min-width:96px}
+td.tt{font-weight:600;white-space:nowrap}
+td.tt small{display:block;font-weight:400;color:var(--muted)}
+.stats{display:flex;gap:18px;margin-bottom:12px}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-size:1.5rem;line-height:1.1}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:128px}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%}
+.fill{width:100%;max-width:34px;background:var(--accent);border-radius:6px 6px 2px 2px;min-height:3px;opacity:.9}
+.fill.none{background:var(--line)}
+.bn{font-weight:600;font-size:.875rem}
+.bl{font-size:.75rem;color:var(--muted)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.alt{background:none;color:var(--accent)}
+.btn.warn{background:var(--danger);border-color:var(--danger);color:var(--bg)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.ghead,.crow{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.crow{padding-left:10px;border-left:3px solid var(--soft)}
+.citem{padding-left:10px;border-left:3px solid var(--soft);margin-bottom:12px}
+.dpick{display:flex;gap:4px;margin-top:-2px}
+.dpick button{flex:1;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:.8125rem;color:var(--muted)}
+.dpick button.on{background:var(--soft);border-color:var(--accent);color:var(--text);font-weight:600}
+td.off{color:var(--muted);opacity:.4}
+.tin{flex:1;min-width:0;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.ghead .tin{font-weight:600}
+select{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 6px}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px;margin:8px 0;font-size:.8125rem}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tab{flex:1;height:58px;border:0;background:none;color:var(--muted);font-size:.8125rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tab span{font-size:1.25rem;line-height:1}
+.tab.on{color:var(--accent);font-weight:600}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="tabs" aria-label="Hoofdmenu">
+<button class="tab" data-v="today"><span>✓</span>Vandaag</button>
+<button class="tab" data-v="week"><span>▤</span>Week</button>
+<button class="tab" data-v="set"><span>⚙</span>Instellingen</button>
+</nav>
+<script>
+(function(){
+var KEY='dagchecks-v1', WD=['Ma','Di','Wo','Do','Vr','Za','Zo'];
+var S=null, storageOk=true, view='today', cur=today(), wk=monday(today()), arm=null, showRep=false, repMsg='', bkText='';
+
+function uid(){return Math.random().toString(36).slice(2,8)}
+function pad(n){return String(n).padStart(2,'0')}
+function ds(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function pd(s){var p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+function addDays(s,n){var d=pd(s);d.setDate(d.getDate()+n);return ds(d)}
+function today(){return ds(new Date())}
+function monday(s){var d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return ds(d)}
+function isoWeek(s){var d=pd(s);d.setDate(d.getDate()+3-((d.getDay()+6)%7));var w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/864e5-3+((w1.getDay()+6)%7))/7)}
+function fmtLong(s){var t=pd(s).toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});return t.charAt(0).toUpperCase()+t.slice(1)}
+function fmtShort(s){return pd(s).toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}
+function fmt(n){return (Math.round(n*10)/10).toString().replace('.',',')}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function $(s){return document.querySelector(s)}
+
+function defaults(){return{groups:[{id:uid(),name:'Gezondheid',checks:[{id:uid(),name:'Water gedronken (glazen)',type:'number'},{id:uid(),name:'Bewogen',type:'check'}]}],days:{}}}
+function load(){
+  try{var r=localStorage.getItem(KEY);if(r){var p=JSON.parse(r);if(p&&Array.isArray(p.groups)&&p.days&&typeof p.days==='object')S=p}}catch(e){storageOk=false}
+  if(!S)S=defaults();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOk=true}catch(e){storageOk=false}}
+
+function getDay(d){return S.days[d]||{score:null,vals:{}}}
+function ensureDay(d){if(!S.days[d])S.days[d]={score:null,vals:{}};return S.days[d]}
+function setVal(d,id,v){var day=ensureDay(d);if(v==null||v===false)delete day.vals[id];else day.vals[id]=v}
+function findCheck(id){for(var g=0;g<S.groups.length;g++){var c=S.groups[g].checks;for(var i=0;i<c.length;i++)if(c[i].id===id)return{g:S.groups[g],i:i,c:c[i]}}return null}
+function move(arr,i,n){var j=i+n;if(j<0||j>=arr.length)return;var t=arr[i];arr[i]=arr[j];arr[j]=t}
+function weekDates(){var a=[];for(var i=0;i<7;i++)a.push(addDays(wk,i));return a}
+function dowOf(s){return (pd(s).getDay()+6)%7}
+function sched(c,s){return !c.days||c.days.indexOf(dowOf(s))>-1}
+function rel(c,s){var v=getDay(s).vals[c.id];return sched(c,s)||(v!=null&&v!==false)}
+function dpick(c){var on=c.days||[0,1,2,3,4,5,6];return '<div class="dpick" role="group" aria-label="Dagen">'+WD.map(function(w,i){var a=on.indexOf(i)>-1;return '<button data-act="dow" data-id="'+c.id+'" data-n="'+i+'" aria-pressed="'+a+'" class="'+(a?'on':'')+'">'+w+'</button>'}).join('')+'</div>'}
+
+function stat(c,D){
+  var vals=D.map(function(x){return getDay(x).vals[c.id]}).filter(function(v){return v!=null&&v!==false});
+  var n=vals.length;
+  var X=D.filter(function(x){return rel(c,x)}).length;if(c.type==='check')return X?{main:n+' van '+X,sub:'',text:n+' van '+X+' dagen'}:{main:'–',sub:'',text:'geen dagen gepland'};
+  if(!n)return{main:'–',sub:'',text:X?'niets ingevuld':'geen dagen gepland'};
+  var sum=vals.reduce(function(a,b){return a+b},0);
+  return{main:fmt(sum),sub:'gem. '+fmt(sum/n),text:'totaal '+fmt(sum)+', gemiddelde '+fmt(sum/n)+' ('+n+' van '+X+' dagen ingevuld)'};
+}
+function scoreStats(D){
+  var v=D.map(function(x){return getDay(x).score}).filter(function(s){return s!=null});
+  var sum=v.reduce(function(a,b){return a+b},0);
+  return{n:v.length,sum:sum,avg:v.length?sum/v.length:0};
+}
+
+function vToday(){
+  var d=getDay(cur),tot=0,done=0;
+  S.groups.forEach(function(g){g.checks.forEach(function(c){if(!rel(c,cur))return;if(c.type==='check'){tot++;if(d.vals[c.id])done++}})});
+  var h='<div class="nav"><button class="ib" data-act="day" data-n="-1" aria-label="Vorige dag">‹</button><div class="ttl"><b>'+fmtLong(cur)+'</b>'+(cur===today()?'':'<button class="lnk" data-act="to-today">Naar vandaag</button>')+'</div><button class="ib" data-act="day" data-n="1" aria-label="Volgende dag">›</button></div>';
+  if(!storageOk)h+='<p class="card danger">Opslaan lukt niet in deze browser (privémodus?). Wijzigingen blijven niet bewaard.</p>';
+  h+='<section class="card"><h2>Cijfer voor de dag</h2><div class="chips">';
+  for(var n=1;n<=10;n++)h+='<button class="chip'+(d.score===n?' on':'')+'" data-act="score" data-n="'+n+'" aria-pressed="'+(d.score===n)+'">'+n+'</button>';
+  h+='</div></section>';
+  if(!S.groups.some(function(g){return g.checks.some(function(c){return rel(c,cur)})}))return h+'<div class="empty">Geen checks voor deze dag. Voeg ze toe of pas de dagen aan bij Instellingen.</div>';
+  if(tot)h+='<div class="prog muted"><span>Vinkjes vandaag</span><span>'+done+' van '+tot+'</span></div>';
+  S.groups.forEach(function(g){
+    if(!g.checks.length)return;
+    if(!g.checks.some(function(c){return rel(c,cur)}))return;h+='<section class="card"><h2>'+esc(g.name)+'</h2>';
+    g.checks.forEach(function(c){
+      if(!rel(c,cur))return;var v=d.vals[c.id];
+      if(c.type==='check')h+='<button class="row'+(v?' done':'')+'" data-act="tog" data-id="'+c.id+'" aria-pressed="'+(!!v)+'"><span class="box">'+(v?'✓':'')+'</span><span>'+esc(c.name)+'</span></button>';
+      else h+='<div class="row num"><span>'+esc(c.name)+'</span><div class="step"><button class="ib sm" data-act="dec" data-id="'+c.id+'" aria-label="Min">−</button><input class="ninp" type="number" inputmode="decimal" step="any" data-act="setnum" data-id="'+c.id+'" value="'+(v==null?'':v)+'" aria-label="'+esc(c.name)+'"><button class="ib sm" data-act="inc" data-id="'+c.id+'" aria-label="Plus">+</button></div></div>';
+    });
+    h+='</section>';
+  });
+  return h;
+}
+
+function reportText(D){
+  var ss=scoreStats(D),L=['Weekrapport week '+isoWeek(wk)+' ('+fmtShort(D[0])+' tot '+fmtShort(D[6])+')'];
+  L.push(ss.n?'Dagcijfers: totaal '+fmt(ss.sum)+', gemiddelde '+fmt(ss.avg)+' ('+ss.n+' dagen)':'Dagcijfers: geen ingevuld');
+  S.groups.forEach(function(g){if(!g.checks.length)return;L.push('',g.name);g.checks.forEach(function(c){L.push('- '+c.name+': '+stat(c,D).text)})});
+  return L.join('\n');
+}
+
+function vWeek(){
+  var D=weekDates(),ss=scoreStats(D);
+  var h='<div class="nav"><button class="ib" data-act="wk" data-n="-7" aria-label="Vorige week">‹</button><div class="ttl"><b>Week '+isoWeek(wk)+'</b><span class="muted">'+fmtShort(D[0])+' tot '+fmtShort(D[6])+'</span>'+(wk===monday(today())?'':'<button class="lnk" data-act="to-week">Naar deze week</button>')+'</div><button class="ib" data-act="wk" data-n="7" aria-label="Volgende week">›</button></div>';
+  h+='<section class="card"><h2>Dagcijfers</h2><div class="stats"><div><b>'+(ss.n?fmt(ss.sum):'–')+'</b><span class="muted">totaal</span></div><div><b>'+(ss.n?fmt(ss.avg):'–')+'</b><span class="muted">gemiddeld</span></div><div><b>'+ss.n+'</b><span class="muted">dagen ingevuld</span></div></div><div class="bars">';
+  D.forEach(function(x,i){var s=getDay(x).score;h+='<div class="bar"><span class="bn">'+(s==null?'–':s)+'</span><div class="fill'+(s==null?' none':'')+'" style="height:'+(s==null?3:s*8)+'px"></div><span class="bl">'+WD[i]+'</span></div>'});
+  h+='</div></section>';
+  S.groups.forEach(function(g){
+    if(!g.checks.length)return;
+    var poss=0,dn=0;
+    g.checks.forEach(function(c){if(c.type==='check'){D.forEach(function(x){if(rel(c,x)){poss++;if(getDay(x).vals[c.id])dn++}})}});
+    h+='<section class="card"><div class="gh"><h2>'+esc(g.name)+'</h2>'+(poss?'<span class="muted">'+dn+' van '+poss+' vinkjes</span>':'')+'</div><div class="scroll"><table><thead><tr><th></th>'+WD.map(function(w){return '<th>'+w+'</th>'}).join('')+'<th>Totaal</th></tr></thead><tbody>';
+    g.checks.forEach(function(c){
+      var t=stat(c,D);
+      h+='<tr><td class="cn">'+esc(c.name)+'</td>'+D.map(function(x){var v=getDay(x).vals[c.id];if(!rel(c,x))return '<td class="off">–</td>';return '<td>'+(c.type==='check'?(v?'✓':'·'):(v==null?'·':fmt(v)))+'</td>'}).join('')+'<td class="tt">'+t.main+(t.sub?'<small>'+t.sub+'</small>':'')+'</td></tr>';
+    });
+    h+='</tbody></table></div></section>';
+  });
+  h+='<div class="actions"><button class="btn alt" data-act="copy">Kopieer weekrapport</button>'+(repMsg?'<span class="muted" style="align-self:center">'+repMsg+'</span>':'')+'</div>';
+  if(showRep)h+='<textarea readonly id="rep" aria-label="Weekrapport">'+esc(reportText(D))+'</textarea>';
+  return h;
+}
+
+function vSet(){
+  var h='<h1>Instellingen</h1><p class="muted" style="margin:-6px 0 12px">Onder elke check kies je op welke dagen hij telt. Alles aan is elke dag.</p>';
+  S.groups.forEach(function(g,gi){
+    h+='<section class="card"><div class="ghead"><input class="tin" data-act="rn-g" data-id="'+g.id+'" value="'+esc(g.name)+'" aria-label="Groepsnaam"><button class="ib sm" data-act="mv-g" data-id="'+g.id+'" data-n="-1" aria-label="Groep omhoog"'+(gi===0?' disabled':'')+'>↑</button><button class="ib sm" data-act="mv-g" data-id="'+g.id+'" data-n="1" aria-label="Groep omlaag"'+(gi===S.groups.length-1?' disabled':'')+'>↓</button><button class="ib sm danger" data-act="del-g" data-id="'+g.id+'" aria-label="Groep verwijderen" style="'+(arm===g.id?'width:auto;padding:0 8px':'')+'">'+(arm===g.id?'Zeker?':'✕')+'</button></div>';
+    g.checks.forEach(function(c,ci){
+      h+='<div class="citem"><div class="crow" style="border:0;padding:0"><input class="tin" data-act="rn-c" data-id="'+c.id+'" value="'+esc(c.name)+'" aria-label="Naam check"><select data-act="ty-c" data-id="'+c.id+'" aria-label="Type"><option value="check"'+(c.type==='check'?' selected':'')+'>Vinkje</option><option value="number"'+(c.type==='number'?' selected':'')+'>Cijfer</option></select><button class="ib sm" data-act="mv-c" data-id="'+c.id+'" data-n="-1" aria-label="Omhoog"'+(ci===0?' disabled':'')+'>↑</button><button class="ib sm" data-act="mv-c" data-id="'+c.id+'" data-n="1" aria-label="Omlaag"'+(ci===g.checks.length-1?' disabled':'')+'>↓</button><button class="ib sm danger" data-act="del-c" data-id="'+c.id+'" aria-label="Check verwijderen" style="'+(arm===c.id?'width:auto;padding:0 8px':'')+'">'+(arm===c.id?'Zeker?':'✕')+'</button></div>'+dpick(c)+'</div>';
+    });
+    h+='<div class="crow"><input class="tin" id="nc-'+g.id+'" placeholder="Nieuwe check" aria-label="Nieuwe check"><select id="nt-'+g.id+'" aria-label="Type"><option value="check">Vinkje</option><option value="number">Cijfer</option></select><button class="btn" style="min-height:40px;padding:0 14px" data-act="add-c" data-id="'+g.id+'">Toevoegen</button></div></section>';
+  });
+  h+='<section class="card"><h2>Nieuwe groep</h2><div class="crow" style="border:0;padding:0"><input class="tin" id="ng" placeholder="Bijvoorbeeld Werk" aria-label="Groepsnaam"><button class="btn" style="min-height:40px;padding:0 14px" data-act="add-g">Toevoegen</button></div></section>';
+  h+='<section class="card"><h2>Back-up</h2><p class="muted" style="margin:0 0 6px">Je gegevens staan alleen in de browser op dit toestel. Maak af en toe een back-up en bewaar de tekst ergens (notities, mail).</p><textarea id="bk" aria-label="Back-up tekst" placeholder="Back-up tekst hier">'+esc(bkText)+'</textarea><div class="actions"><button class="btn alt" data-act="bk-show">Back-up tonen</button><button class="btn'+(arm==='rest'?' warn':' alt')+'" data-act="bk-rest">'+(arm==='rest'?'Zeker? Alles wordt vervangen':'Herstellen uit tekst')+'</button></div>'+(repMsg?'<p class="muted">'+repMsg+'</p>':'')+'</section>';
+  return h;
+}
+
+function render(){
+  var a=$('#app');
+  a.innerHTML=view==='today'?vToday():view==='week'?vWeek():vSet();
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.v===view)});
+}
+
+document.addEventListener('click',function(e){
+  var t=e.target.closest('.tab');
+  if(t){view=t.dataset.v;arm=null;repMsg='';showRep=false;render();window.scrollTo(0,0);return}
+  var b=e.target.closest('[data-act]');
+  if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;
+  var a=b.dataset.act,id=b.dataset.id,n=+b.dataset.n,f,day,v;
+  if(a!=='del-g'&&a!=='del-c'&&a!=='bk-rest')arm=null;
+  if(a!=='copy'&&a!=='bk-show')repMsg='';
+  switch(a){
+    case 'day':cur=addDays(cur,n);break;
+    case 'to-today':cur=today();break;
+    case 'wk':wk=addDays(wk,n);showRep=false;break;
+    case 'to-week':wk=monday(today());showRep=false;break;
+    case 'score':day=ensureDay(cur);day.score=(day.score===n)?null:n;save();break;
+    case 'tog':setVal(cur,id,!getDay(cur).vals[id]);save();break;
+    case 'inc':v=getDay(cur).vals[id];setVal(cur,id,(v||0)+1);save();break;
+    case 'dec':v=getDay(cur).vals[id];setVal(cur,id,v==null?0:Math.max(0,v-1));save();break;
+    case 'copy':
+      var txt=reportText(weekDates());
+      try{navigator.clipboard.writeText(txt).then(function(){repMsg='Gekopieerd';render()},function(){showRep=true;repMsg='';render()});}catch(err){showRep=true}
+      return;
+    case 'dow':f=findCheck(id);if(f){var on=(f.c.days||[0,1,2,3,4,5,6]).slice(),k=on.indexOf(n);if(k>-1){if(on.length>1)on.splice(k,1)}else on.push(n);on.sort();if(on.length===7)delete f.c.days;else f.c.days=on;save()}break;
+    case 'add-g':var ng=$('#ng').value.trim();if(ng){S.groups.push({id:uid(),name:ng,checks:[]});save()}break;
+    case 'add-c':var nm=$('#nc-'+id).value.trim();if(nm){S.groups.filter(function(g){return g.id===id})[0].checks.push({id:uid(),name:nm,type:$('#nt-'+id).value});save()}break;
+    case 'mv-g':var gi=S.groups.findIndex(function(g){return g.id===id});move(S.groups,gi,n);save();break;
+    case 'mv-c':f=findCheck(id);if(f){move(f.g.checks,f.i,n);save()}break;
+    case 'del-g':if(arm===id){S.groups=S.groups.filter(function(g){return g.id!==id});arm=null;save()}else arm=id;break;
+    case 'del-c':if(arm===id){f=findCheck(id);if(f){f.g.checks.splice(f.i,1);save()}arm=null}else arm=id;break;
+    case 'bk-show':bkText=JSON.stringify(S);repMsg='Kopieer deze tekst en bewaar hem ergens veilig.';break;
+    case 'bk-rest':
+      if(arm!=='rest'){arm='rest';break}
+      try{var p=JSON.parse(bkText);if(p&&Array.isArray(p.groups)&&p.days&&typeof p.days==='object'){S=p;save();bkText='';repMsg='Hersteld.'}else repMsg='Dit lijkt geen geldige back-up.'}catch(err){repMsg='Dit lijkt geen geldige back-up.'}
+      arm=null;break;
+  }
+  render();
+});
+document.addEventListener('input',function(e){if(e.target.id==='bk')bkText=e.target.value});
+document.addEventListener('change',function(e){
+  var el=e.target,a=el.dataset&&el.dataset.act,id=el.dataset&&el.dataset.id,f;
+  if(!a)return;
+  if(a==='setnum'){var raw=el.value.replace(',','.'),v=raw===''?null:parseFloat(raw);setVal(cur,id,(v==null||isNaN(v))?null:v)}
+  else if(a==='rn-g'){var g=S.groups.filter(function(x){return x.id===id})[0];if(g&&el.value.trim())g.name=el.value.trim()}
+  else if(a==='rn-c'){f=findCheck(id);if(f&&el.value.trim())f.c.name=el.value.trim()}
+  else if(a==='ty-c'){f=findCheck(id);if(f)f.c.type=el.value}
+  else return;
+  save();render();
+});
+
+load();render();
+})();
+</script>
+</body>
+</html>
