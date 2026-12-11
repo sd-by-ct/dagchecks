@@ -73,7 +73,12 @@ td.off{color:var(--muted);opacity:.4}
 .tin{flex:1;min-width:0;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .ghead .tin{font-weight:600}
 select{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 6px}
-textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px;margin:8px 0;font-size:.8125rem}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px;margin:8px 0;font-size:1rem}
+textarea.note{min-height:84px;margin:0;resize:vertical}
+.nrow{padding:8px 0;border-top:1px solid var(--line)}
+.nrow:first-of-type{border-top:0}
+.nrow b{display:block;font-size:.875rem}
+.nrow p{margin:2px 0 0;white-space:pre-wrap}
 .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 .tab{flex:1;height:58px;border:0;background:none;color:var(--muted);font-size:.8125rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .tab span{font-size:1.25rem;line-height:1}
@@ -147,6 +152,7 @@ function vToday(){
   h+='<section class="card"><h2>Cijfer voor de dag</h2><div class="chips">';
   for(var n=1;n<=10;n++)h+='<button class="chip'+(d.score===n?' on':'')+'" data-act="score" data-n="'+n+'" aria-pressed="'+(d.score===n)+'">'+n+'</button>';
   h+='</div></section>';
+  h+='<section class="card"><h2>Notitie</h2><textarea class="note" data-act="note" placeholder="Hoe ging de dag? Wat viel op?" aria-label="Notitie bij deze dag">'+esc(d.note||'')+'</textarea></section>';
   if(!S.groups.some(function(g){return g.checks.some(function(c){return rel(c,cur)})}))return h+'<div class="empty">Geen checks voor deze dag. Voeg ze toe of pas de dagen aan bij Instellingen.</div>';
   if(tot)h+='<div class="prog muted"><span>Vinkjes vandaag</span><span>'+done+' van '+tot+'</span></div>';
   S.groups.forEach(function(g){
@@ -166,6 +172,8 @@ function reportText(D){
   var ss=scoreStats(D),L=['Weekrapport week '+isoWeek(wk)+' ('+fmtShort(D[0])+' tot '+fmtShort(D[6])+')'];
   L.push(ss.n?'Dagcijfers: totaal '+fmt(ss.sum)+', gemiddelde '+fmt(ss.avg)+' ('+ss.n+' dagen)':'Dagcijfers: geen ingevuld');
   S.groups.forEach(function(g){if(!g.checks.length)return;L.push('',g.name);g.checks.forEach(function(c){L.push('- '+c.name+': '+stat(c,D).text)})});
+  var nt=D.filter(function(x){return getDay(x).note});
+  if(nt.length){L.push('','Notities');nt.forEach(function(x){L.push(fmtLong(x)+': '+getDay(x).note.replace(/\s*\n+\s*/g,' / '))})}
   return L.join('\n');
 }
 
@@ -186,6 +194,8 @@ function vWeek(){
     });
     h+='</tbody></table></div></section>';
   });
+  var nl=D.filter(function(x){return getDay(x).note});
+  if(nl.length){h+='<section class="card"><h2>Notities</h2>';nl.forEach(function(x){h+='<div class="nrow"><b>'+fmtLong(x)+'</b><p>'+esc(getDay(x).note)+'</p></div>'});h+='</section>'}
   h+='<div class="actions"><button class="btn alt" data-act="copy">Kopieer weekrapport</button>'+(repMsg?'<span class="muted" style="align-self:center">'+repMsg+'</span>':'')+'</div>';
   if(showRep)h+='<textarea readonly id="rep" aria-label="Weekrapport">'+esc(reportText(D))+'</textarea>';
   return h;
@@ -247,7 +257,7 @@ document.addEventListener('click',function(e){
   }
   render();
 });
-document.addEventListener('input',function(e){if(e.target.id==='bk')bkText=e.target.value});
+document.addEventListener('input',function(e){if(e.target.id==='bk')bkText=e.target.value;else if(e.target.dataset&&e.target.dataset.act==='note'){var dy=ensureDay(cur),tv=e.target.value;if(tv.trim())dy.note=tv;else delete dy.note;save()}});
 document.addEventListener('change',function(e){
   var el=e.target,a=el.dataset&&el.dataset.act,id=el.dataset&&el.dataset.id,f;
   if(!a)return;
