@@ -225,7 +225,7 @@ document.addEventListener('click',function(e){
   var t=e.target.closest('.tab');
   if(t){view=t.dataset.v;arm=null;repMsg='';showRep=false;render();window.scrollTo(0,0);return}
   var b=e.target.closest('[data-act]');
-  if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;
+  if(!b||b.tagName==='INPUT'||b.tagName==='SELECT'||b.tagName==='TEXTAREA')return;
   var a=b.dataset.act,id=b.dataset.id,n=+b.dataset.n,f,day,v;
   if(a!=='del-g'&&a!=='del-c'&&a!=='bk-rest')arm=null;
   if(a!=='copy'&&a!=='bk-show')repMsg='';
